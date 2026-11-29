@@ -102,6 +102,14 @@ item_lookup = arm_artifact["item_lookup"]
 
 print("All four model artifacts loaded successfully.")
 
+# Numeric inputs of the regression pipeline. JSON callers may send 250 or 250.0
+# for the same value (JavaScript and PowerShell drop the ".0"), but the fitted
+# imputer expects floats, so these columns are cast to float64 before predicting.
+REGRESSION_NUMERIC_FEATURES = [
+    "store_age_years", "store_size_sqm", "promotions_active",
+    "footfall_count", "online_order_count", "avg_basket_size_kes",
+]
+
 
 def bad_request(message):
     """Return a consistent JSON error (HTTP 400) for invalid input."""
@@ -147,6 +155,14 @@ def predict_revenue():
         return bad_request("Missing required fields: " + ", ".join(missing))
 
     input_row = pd.DataFrame([payload])[REGRESSION_FEATURES]
+    try:
+        input_row[REGRESSION_NUMERIC_FEATURES] = (
+            input_row[REGRESSION_NUMERIC_FEATURES].astype("float64")
+        )
+    except (ValueError, TypeError):
+        return bad_request(
+            "These fields must be numbers: " + ", ".join(REGRESSION_NUMERIC_FEATURES)
+        )
 
     try:
         # JSON whole numbers (e.g. 28) arrive as ints, but the pipeline was fitted on floats.
