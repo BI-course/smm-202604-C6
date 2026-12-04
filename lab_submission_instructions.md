@@ -1,5 +1,5 @@
 # Lab Submission Instructions
-
+Link to the Youtube video demonstration:https://youtu.be/9h6ENR2urGA
 ## Student Details and Individual Member Contributions
 
 **Name of the team on GitHub Classroom:** C6
